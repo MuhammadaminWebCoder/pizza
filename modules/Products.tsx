@@ -2,7 +2,7 @@
 
 import ProductItem from "@/components/ProductItem";
 import { ProductType } from "@/types/ProductType";
-import React, { useMemo } from "react";
+import React from "react";
 import { useProductsByCategory } from "@/lib/hooks";
 import { useAppSelector } from "@/lib/store";
 
@@ -28,12 +28,15 @@ const Products = () => {
 
   const sortBy = useAppSelector((state) => state.ui.sortBy);
 
-  const sortedProducts = useMemo(() => {
-    const list = [...products];
-    if (sortBy === "narx") return list.sort((a, b) => a.price - b.price);
-    if (sortBy === "nom") return list.sort((a, b) => a.title.localeCompare(b.title));
-    return list.sort((a, b) => b.savedCount - a.savedCount);
-  }, [products, sortBy]);
+  // tanlangan saralash bo'yicha pizzalarni tartiblash
+  const sortedProducts = [...products];
+  if (sortBy === "narx") {
+    sortedProducts.sort((a, b) => a.price - b.price);
+  } else if (sortBy === "nom") {
+    sortedProducts.sort((a, b) => a.title.localeCompare(b.title));
+  } else {
+    sortedProducts.sort((a, b) => b.savedCount - a.savedCount);
+  }
 
   if (error) {
     return (

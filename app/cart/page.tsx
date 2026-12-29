@@ -13,18 +13,19 @@ import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus, Trash2 } from "lucide-react";
 
-const customerFields = [
-  { name: "name", label: "Ismingiz", type: "text", autoComplete: "name" },
-  { name: "phone", label: "+998 90 123 45 67", type: "tel", autoComplete: "tel" },
-  { name: "address", label: "Yetkazish manzili", type: "text", autoComplete: "street-address" },
-] as const;
-
 const CartPage = () => {
   const dispatch = useAppDispatch();
   const { items, totalPrice, totalItems } = useAppSelector((state) => state.order);
 
+  // buyurtma beruvchining ma'lumotlari
   const [customer, setCustomer] = useState({ name: "", phone: "", address: "" });
 
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setCustomer((prev) => ({ ...prev, [name]: value }));
+  };
+
+  // buyurtmani serverga yuboradi, muvaffaqiyatli bo'lsa savatni tozalaydi
   const orderMutation = useMutation({
     mutationFn: () => OrderService.createOrder({ items, customerInfo: customer }),
     onSuccess: () => {
@@ -36,6 +37,7 @@ const CartPage = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    // telefon raqami to'g'ri yozilganini tekshirish
     if (!isValidPhone(customer.phone.trim())) {
       toast.error("Telefon raqamini tekshiring: +998 90 123 45 67");
       return;
@@ -146,20 +148,36 @@ const CartPage = () => {
 
       <form onSubmit={handleSubmit} className="mt-8 rounded-2xl bg-neutral-50 p-5">
         <div className="mb-6 grid gap-3 sm:grid-cols-3">
-          {customerFields.map((field) => (
-            <input
-              key={field.name}
-              name={field.name}
-              type={field.type}
-              autoComplete={field.autoComplete}
-              aria-label={field.label}
-              placeholder={field.label}
-              required
-              value={customer[field.name]}
-              onChange={(e) => setCustomer((prev) => ({ ...prev, [field.name]: e.target.value }))}
-              className="h-12 w-full rounded-xl border border-neutral-200 bg-white px-4 outline-none transition focus:border-[#FE5F1E] focus:ring-4 focus:ring-orange-100"
-            />
-          ))}
+          <input
+            name="name"
+            type="text"
+            placeholder="Ismingiz"
+            aria-label="Ismingiz"
+            value={customer.name}
+            onChange={handleChange}
+            required
+            className="h-12 w-full rounded-xl border border-neutral-200 bg-white px-4 outline-none transition focus:border-[#FE5F1E] focus:ring-4 focus:ring-orange-100"
+          />
+          <input
+            name="phone"
+            type="tel"
+            placeholder="+998 90 123 45 67"
+            aria-label="Telefon raqamingiz"
+            value={customer.phone}
+            onChange={handleChange}
+            required
+            className="h-12 w-full rounded-xl border border-neutral-200 bg-white px-4 outline-none transition focus:border-[#FE5F1E] focus:ring-4 focus:ring-orange-100"
+          />
+          <input
+            name="address"
+            type="text"
+            placeholder="Yetkazish manzili"
+            aria-label="Yetkazish manzili"
+            value={customer.address}
+            onChange={handleChange}
+            required
+            className="h-12 w-full rounded-xl border border-neutral-200 bg-white px-4 outline-none transition focus:border-[#FE5F1E] focus:ring-4 focus:ring-orange-100"
+          />
         </div>
         <div className="mb-5 flex items-center justify-between text-lg">
           <span className="font-bold text-neutral-700">Jami:</span>
