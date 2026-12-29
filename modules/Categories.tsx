@@ -1,82 +1,95 @@
-"use client"
+"use client";
+
 import { ArrowTopIcon } from "@/icons";
-import { getRequest } from "@/services/getRequest";
 import { CategoryType } from "@/types/CategoryType";
 import ButtonUI from "@/ui/ButtonUI";
-import React, { useContext, useEffect, useState } from "react";
+import React from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Context } from "@/context/context";
-import { useQueryClient } from "@tanstack/react-query";
+import { useCategories } from "@/lib/hooks";
+import { useAppDispatch, useAppSelector } from "@/lib/store";
+import { setSelectedCategory, setSortBy, SortOption } from "@/lib/store/slices/uiSlice";
+
+const sortLabels: Record<SortOption, string> = {
+  mashhurlik: "mashhurlik",
+  narx: "narx",
+  nom: "nom",
+};
+
+const defaultCategories: CategoryType[] = [
+  { id: "all", name: "Hammasi", isActive: true },
+  { id: "meat", name: "Go'shtli", isActive: false },
+  { id: "vegetarian", name: "Vegetarian", isActive: false },
+  { id: "grill", name: "Grill", isActive: false },
+  { id: "spicy", name: "Achchiq", isActive: false },
+  { id: "closed", name: "Yopiq", isActive: false },
+];
 
 const Categories = () => {
-    const { data, isLoading } = getRequest("categories", "category");
-    const [sortTitle, setSortTitle] = useState<"популярности" | "по цене" | "по алфавиту" >( "популярности");
-    const [categories, setCategories] = useState(data);
-    const { setCategoryId } = useContext(Context);
-    const queryClient = useQueryClient();
+  const { data: categories = [], isError } = useCategories();
+  const visibleCategories = categories.length > 0 ? categories : defaultCategories;
 
-    const handleChangeCategoryBtnClick = (obj: CategoryType) => {
-        if (obj.id === "0") {
-            setCategoryId(null);
-        } else {
-            setCategoryId(obj.id);
-        }
+  const dispatch = useAppDispatch();
+  const sortBy = useAppSelector((state) => state.ui.sortBy);
+  const selectedCategoryId = useAppSelector((state) => state.ui.selectedCategoryId);
 
-        setCategories(
-            categories.map((item: CategoryType) => 
-                item.id === obj.id ? { ...obj, isActive: true } : { ...item, isActive: false }
-            )
-        );
-    };
+  const handleCategoryClick = (category: CategoryType) => {
+    dispatch(setSelectedCategory(category.id === "all" ? null : category.id));
+  };
 
-    useEffect(() => {
-        setCategories(data);
-    }, [data]);
+  return (
+    <section className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-wrap items-center gap-2">
+        {isError && (
+          <p className="rounded-full bg-red-50 px-4 py-3 text-sm font-semibold text-red-600">
+            Kategoriyalar yuklanmadi
+          </p>
+        )}
 
-    return (
-     <div className="flex items-center justify-between mb-[32px]">
-       <div className="flex items-start gap-[9px]">
-      {isLoading ? "Loading" : categories.map((item: CategoryType) => (
-        <ButtonUI
-          key={item.id}
-          onClick={() => handleChangeCategoryBtnClick(item)}
-          bgColor={true}
-          extraClass={`${item.isActive ? "bg-black" : "bg-[#F9F9F9]"} text-black`}
-        >
-          {item.name}
-        </ButtonUI>
-      ))}
+        {!isError &&
+          visibleCategories.map((category) => {
+            const isActive =
+              selectedCategoryId === category.id ||
+              (selectedCategoryId === null && category.id === "all");
+
+            return (
+              <ButtonUI
+                key={category.id}
+                onClick={() => handleCategoryClick(category)}
+                bgColor={isActive}
+                extraClass={
+                  isActive
+                    ? "bg-neutral-950 text-white hover:bg-neutral-800"
+                    : "border-transparent bg-[#F9F9F9] text-neutral-950 hover:bg-neutral-200"
+                }
+              >
+                {category.name}
+              </ButtonUI>
+            );
+          })}
       </div>
-        <div className="flex items-center gap-[8px]">
+
+      <div className="flex items-center gap-2 text-sm">
+        <ArrowTopIcon />
+        <span className="font-bold text-neutral-950">Saralash:</span>
         <Popover>
-          <PopoverTrigger className="leading-[110%]">
-            <strong className="text-[#FF5F1E] inline-block w-[101px] cursor-pointer text-[14px]">
-              {sortTitle}
-            </strong>
+          <PopoverTrigger className="font-bold leading-none text-[#FF5F1E] outline-none">
+            {sortLabels[sortBy]}
           </PopoverTrigger>
-          <PopoverContent className="w-[132px] p-0 bg-white rounded-[10px] border-none py-[9px]">
-            <button
-              onClick={() => setSortTitle("популярности")}
-              className="w-full hover:bg-[#FF5F1E00] cursor-pointer hover:text-[#FF5F1E] hover:font-bold duration-300 py-[10px] pl-[14px] text-start leading-[100%] text-[14px]"
-            >
-              популярности
-            </button>
-            <button
-              onClick={() => setSortTitle("по цене")}
-              className="w-full hover:bg-[#FF5F1E00] cursor-pointer hover:text-[#FF5F1E] hover:font-bold duration-300 py-[10px] pl-[14px] text-start leading-[100%] text-[14px]"
-            >
-              по цене
-            </button>
-            <button
-              onClick={() => setSortTitle("по алфавиту")}
-              className="w-full hover:bg-[#FF5F1E00] cursor-pointer hover:text-[#FF5F1E] hover:font-bold duration-300 py-[10px] pl-[14px] text-start leading-[100%] text-[14px]"
-            >
-              по алфавиту
-            </button>
+          <PopoverContent className="w-36 rounded-xl border border-neutral-100 bg-white p-2 shadow-xl">
+            {(Object.keys(sortLabels) as SortOption[]).map((option) => (
+              <button
+                key={option}
+                onClick={() => dispatch(setSortBy(option))}
+                className="w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-neutral-700 transition hover:bg-orange-50 hover:text-[#FF5F1E]"
+              >
+                {sortLabels[option]}
+              </button>
+            ))}
           </PopoverContent>
         </Popover>
       </div>
-     </div>
-    );
+    </section>
+  );
 };
-export default Categories
+
+export default Categories;

@@ -1,0 +1,7 @@
+{
+  "port": 5000,
+  "host": "localhost",
+  "watch": true,
+  "cors": true,
+  "delay": 0
+}

@@ -1,10 +1,66 @@
 @import "tailwindcss";
 
-body{
-  padding: 43px;
-  background-color: #ffdf8c;
+html {
+  scroll-behavior: smooth;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: #fff7ec;
+  color: #181818;
 }
 
 .product-item[data-state="active"]{
   background-color: white !important;
+}
+
+.reveal-up {
+  animation: reveal-up 0.7s ease both;
+}
+
+.slide-in {
+  animation: slide-in 0.8s ease both;
+}
+
+.orbit {
+  animation: orbit 5s ease-in-out infinite;
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes orbit {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+
+  50% {
+    transform: translateY(12px) rotate(8deg);
+  }
 }

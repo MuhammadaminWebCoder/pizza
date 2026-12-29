@@ -1,10 +1,12 @@
-"use client"
+"use client";
+
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import ReactQueryProvider from "@/query";
 import { Provider } from "react-redux";
-import { store } from "@/store/store";
-import { ContextProvider } from "@/context/context";
+import { store } from "@/lib/store";
+import ErrorBoundary from "@/components/ErrorBoundary";
+import { Toaster } from "sonner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,20 +24,25 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="uz">
       <head>
-        <title>Pizza</title>
+        <title>React Pizza</title>
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
           
-          <Provider store={store}>
-            <ReactQueryProvider>
-              <ContextProvider>
+          <ErrorBoundary>
+            <Provider store={store}>
+              <ReactQueryProvider>
                 {children}
-              </ContextProvider>
-            </ReactQueryProvider>
-          </Provider>
+                <Toaster 
+                  position="top-right"
+                  richColors
+                  closeButton
+                />
+              </ReactQueryProvider>
+            </Provider>
+          </ErrorBoundary>
       </body>
     </html>
   );

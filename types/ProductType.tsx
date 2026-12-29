@@ -4,8 +4,8 @@ export interface ProductType {
     title: string;
     typeId: number;
     sizeId: number;
-    price: string;
+    price: number;
     savedCount: number;
-    categoryId: number;
+    categoryId: string;
   }
   

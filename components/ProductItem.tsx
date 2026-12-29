@@ -5,81 +5,116 @@ import { ProductType } from "@/types/ProductType";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ButtonUI from "@/ui/ButtonUI";
 import Image from "next/image";
-import React, { FC, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { saveOrderProduct } from "@/store/orderSlice";
+import React, { FC, useMemo, useState } from "react";
+import { useAppDispatch, useAppSelector } from "@/lib/store";
+import { addItem, OrderItem } from "@/lib/store/slices/orderSlice";
+import { PIZZA_SIZES, PIZZA_TYPES, PizzaSize, PizzaType } from "@/lib/types";
+import { formatPrice } from "@/lib/utils";
 
+interface ProductItemProps {
+  item: ProductType;
+}
 
-const ProductItem: FC<{ item: ProductType }> = ({ item }) => {  
-  const [orderCount, setOrderCount] = useState<number>(0);  
-  const [typeId, setTypeId] = useState<0 | 1>(0);  
-  const [sizeId, setSizeId] = useState<0 | 1 | 2>(0);  
-  const orderList = useSelector((state: { orderList: ProductType[] }) => state.orderList);  
-  const dispatch = useDispatch();  
+const ProductItem: FC<ProductItemProps> = ({ item }) => {
+  const [typeId, setTypeId] = useState<PizzaType>(item.typeId as PizzaType);
+  const [sizeId, setSizeId] = useState<PizzaSize>(item.sizeId as PizzaSize);
 
-  function handleOrderBtnClick(obj: ProductType) {  
-      const isHere = orderList.some(item => item.id === obj.id && item.sizeId === sizeId && item.typeId === typeId);  
-      console.log(isHere);  
+  const dispatch = useAppDispatch();
+  const orderItems = useAppSelector((state) => state.order.items);
 
-      setOrderCount(orderCount + 1);  
-      const newOrder = {  
-          ...obj,  
-          savedCount: isHere ? orderCount + 1 : 1,  
-          typeId,  
-          sizeId  
-      };  
+  const currentQuantity = useMemo(() => {
+    const existingItem = orderItems.find(
+      (orderItem) =>
+        orderItem.id === item.id &&
+        orderItem.sizeId === sizeId &&
+        orderItem.typeId === typeId
+    );
+    return existingItem?.quantity || 0;
+  }, [orderItems, item.id, sizeId, typeId]);
 
-      dispatch(saveOrderProduct(newOrder));  
-  }  
+  const currentPrice = useMemo(() => {
+    const sizePrice = PIZZA_SIZES.find((size) => size.id === sizeId)?.price || 0;
+    return item.price + sizePrice;
+  }, [item.price, sizeId]);
 
+  const handleAddToCart = () => {
+    const orderItem: OrderItem = {
+      ...item,
+      quantity: currentQuantity + 1,
+      sizeId,
+      typeId,
+      price: currentPrice,
+    };
+
+    dispatch(addItem(orderItem));
+  };
 
   return (
-    <div className="p-[28px]">
-      <Image className="w-[260px] h-[260px] mb-[11px]" src={item.img} alt="Product img" width={260} height={260} priority />
-      <strong className="font-bold block text-[22px] text-center">{item.title}</strong>
-      <div className="bg-[#F3F3F3] p-[7px] rounded-[10px] mb-[17px]">
-        <Tabs defaultValue="account" className="w-full">
-          <TabsList className="w-full">
-            <TabsTrigger onClick={() => setTypeId(0)} className="product-item w-[50%] text-[14px] cursor-pointer font-bold leading-[100%]" value="тонкое">
-              Тонкое
-            </TabsTrigger>
-            <TabsTrigger onClick={() => setTypeId(1)} className="product-item w-[50%] text-[14px] cursor-pointer font-bold leading-[100%]" value="традиционное">
-              Традиционное
-            </TabsTrigger>
+    <article className="group flex h-full flex-col rounded-3xl border border-orange-100 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-orange-950/10">
+      <div className="relative mx-auto mb-4 aspect-square w-full max-w-[230px] rounded-full bg-gradient-to-br from-orange-50 to-amber-100 p-4">
+        <Image
+          className="rounded-full object-cover transition duration-300 group-hover:scale-105 group-hover:rotate-2"
+          src={item.img}
+          alt={item.title}
+          fill
+          sizes="(max-width: 640px) 80vw, 230px"
+        />
+      </div>
+
+      <strong className="mb-4 block min-h-14 text-center text-xl font-black leading-tight text-neutral-950">
+        {item.title}
+      </strong>
+
+      <div className="mb-5 rounded-2xl bg-[#F7F2EA] p-2">
+        <Tabs value={PIZZA_TYPES[typeId].name} className="mb-2 w-full">
+          <TabsList className="grid w-full grid-cols-2 bg-transparent p-0">
+            {PIZZA_TYPES.map((type) => (
+              <TabsTrigger
+                key={type.id}
+                onClick={() => setTypeId(type.id)}
+                className="product-item rounded-lg text-sm font-bold leading-none data-[state=active]:shadow-sm"
+                value={type.name}
+              >
+                {type.name}
+              </TabsTrigger>
+            ))}
           </TabsList>
         </Tabs>
-        <Tabs defaultValue="account" className="w-full">
-          <TabsList className="w-full">
-            <TabsTrigger onClick={() => setSizeId(0)} className="product-item w-[33.3%] text-[14px] cursor-pointer font-bold leading-[100%]" value="26 см.">
-              26 см.
-            </TabsTrigger>
-            <TabsTrigger onClick={() => setSizeId(1)} className="product-item w-[33.3%] text-[14px] cursor-pointer font-bold leading-[100%]" value="30 см.">
-              30 см.
-            </TabsTrigger>
-            <TabsTrigger onClick={() => setSizeId(2)} className="product-item w-[33.3%] text-[14px] cursor-pointer font-bold leading-[100%]" value="40 см.">
-              40 см.
-            </TabsTrigger>
+
+        <Tabs value={PIZZA_SIZES[sizeId].name} className="w-full">
+          <TabsList className="grid w-full grid-cols-3 bg-transparent p-0">
+            {PIZZA_SIZES.map((size) => (
+              <TabsTrigger
+                key={size.id}
+                onClick={() => setSizeId(size.id)}
+                className="product-item rounded-lg text-sm font-bold leading-none data-[state=active]:shadow-sm"
+                value={size.name}
+              >
+                {size.name}
+              </TabsTrigger>
+            ))}
           </TabsList>
         </Tabs>
       </div>
-      <div className="flex items-center justify-between">
-        <div className="font-bold text-[22px]">{item.price} ₽</div>
+
+      <div className="mt-auto flex items-center justify-between gap-3">
+        <div className="text-xl font-black text-neutral-950">{formatPrice(currentPrice)}</div>
         <ButtonUI
-          onClick={() => handleOrderBtnClick(item)}
-          extraClass={`text-[18px] h-[40px] py-[15px] font-bold ${orderCount ? "bg-red-500" : "bg-gray-500"}`}
+          onClick={handleAddToCart}
           icon={<PlusIcon />}
           iconPosition="left"
-          bgColor={orderCount != 0 ? false : true}
+          bgColor={currentQuantity > 0}
+          extraClass={currentQuantity > 0 ? "px-4" : "px-4"}
         >
-          Добавить
+          Qo'shish
+          {currentQuantity > 0 && (
+            <span className="ml-1 rounded-full bg-white px-2 py-1 text-xs font-black text-[#FE5F1E]">
+              {currentQuantity}
+            </span>
+          )}
         </ButtonUI>
-        {orderCount > 0 && (
-          <span className="w-[22px] h-[22px] flex items-center justify-center text-[13px] leading-[100%] bg-red-500 text-white rounded-full">
-            {orderCount}
-          </span>
-        )}
       </div>
-    </div>
+    </article>
   );
 };
 

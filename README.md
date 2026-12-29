@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# React Pizza
 
-## Getting Started
+Pizza buyurtma qilish sayti: menyu, kategoriyalar, saralash, savat, buyurtma va akkaunt.
 
-First, run the development server:
+![React Pizza](docs/screenshot.jpg)
+
+## Imkoniyatlar
+
+- Kategoriya bo'yicha filtr, mashhurlik, narx va nom bo'yicha saralash
+- Xamir turi va o'lchamini tanlash, narx o'lchamga qarab o'zgaradi
+- Savat: sonini o'zgartirish, o'chirish, umumiy summa
+- Buyurtma berish formasi, telefon raqamini tekshirish bilan
+- Ro'yxatdan o'tish va kirish (demo)
+- Telefon va kompyuterga moslashgan dizayn
+
+## Texnologiyalar
+
+Next.js 15, React 19, TypeScript, Tailwind CSS 4, Redux Toolkit, TanStack Query, Radix UI, json-server.
+
+## Ishga tushirish
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env
+npm run dev:full
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Sayt: http://localhost:3000, demo API: http://localhost:5000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Demo akkaunt: `demo@pizza.uz` / `123456`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Tuzilishi
 
-## Learn More
+```
+app/          sahifalar (bosh sahifa, savat, kirish, ro'yxatdan o'tish)
+modules/      sahifa bo'limlari
+components/   qayta ishlatiladigan komponentlar
+lib/          API, servislar, hook'lar, Redux store
+db.json       demo ma'lumotlar
+```
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+> Akkaunt tizimi faqat namoyish uchun: json-server parollarni oddiy matn holida saqlaydi, haqiqiy parol kiritmang.

@@ -1,6 +1,5 @@
 export interface CategoryType {
-    id:string,
-    name:string,
-    isLoading:boolean,
-    isActive:boolean
+    id: string;
+    name: string;
+    isActive: boolean;
 }
